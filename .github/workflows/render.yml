@@ -11,10 +11,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install and Render
+      - name: Extract, Install and Render
         run: |
-          DIR=$(dirname $(find . -name "package.json" | head -n 1))
-          cd "$DIR"
+          if [ -f *.zip ]; then unzip -q *.zip -d proyek; fi
+          FILE=$(find . -name "package.json" | head -n 1)
+          if [ -z "$FILE" ]; then echo "File ZIP/package.json belum diunggah ke repo!"; ls -la; exit 1; fi
+          cd "$(dirname "$FILE")"
           npm install
           npx playwright install --with-deps chromium
           node render.js "$GITHUB_WORKSPACE/hasil.mp4"
@@ -22,3 +24,4 @@ jobs:
         with:
           name: hasil-video
           path: hasil.mp4
+          
