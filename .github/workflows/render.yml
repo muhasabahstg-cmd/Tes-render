@@ -11,9 +11,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - run: npx playwright install --with-deps chromium
-      - run: node render.js hasil.mp4
+      - name: Install and Render
+        run: |
+          DIR=$(dirname $(find . -name "package.json" | head -n 1))
+          cd "$DIR"
+          npm install
+          npx playwright install --with-deps chromium
+          node render.js "$GITHUB_WORKSPACE/hasil.mp4"
       - uses: actions/upload-artifact@v4
         with:
           name: hasil-video
